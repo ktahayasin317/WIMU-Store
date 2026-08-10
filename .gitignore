@@ -1,0 +1,21 @@
+# Bagimliliklar
+node_modules/
+
+# Yerel veritabani ve loglar (kisisel veri icerebilir)
+.infra/db/pgdata/
+.infra/logs/
+*.log
+
+# Bulten aboneleri
+.data/
+
+# Ortam degiskenleri
+.env
+.env.local
+.env.*.local
+
+# Derleme ciktilari
+.next/
+.next.bak-*/
+.medusa/
+*.tsbuildinfo
