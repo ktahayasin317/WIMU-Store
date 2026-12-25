@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HİPERNOVA</title>
+<meta name="claude:search" content="HİPERNOVA, tarayıcıda oynanan Türkçe 3B neon uzay koşusu. Oyuncu bükülen bir yolda gemisini yönlendirir, zıplar, atılarak kristalleri parçalar, kombo yapar ve boss yener. Endless runner, F-Zero tarzı arcade hız oyunu.">
+<style>
+html,body{margin:0;height:100%;background:#05020c;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100vw!important;height:100vh!important;height:100dvh!important;outline:0;opacity:0;transition:opacity .6s}
+#y{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#fff;font:700 17px/1.5 system-ui,sans-serif;transition:opacity .5s;background:radial-gradient(circle at 50% 60%,#5a0f58 0,#150624 45%,#05020c 75%)}
+#y b{font-size:clamp(40px,11vw,96px);line-height:1.1;letter-spacing:.02em;text-shadow:3px 0 #ff1a99,-3px 0 #1fe0ff}
+#y p{margin:14px 0 0;color:#cfd6ff}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()" aria-label="HİPERNOVA oyun alanı"></canvas>
+<div id="y"><b>HİPERNOVA</b><p id="m">Motorlar ısınıyor…</p></div>
+<script>
+var Module = {
+  canvas: document.getElementById('canvas'),
+  printErr: function (t) { console.warn(t); },
+  onRuntimeInitialized: function () {
+    try { Module._hipernova_start(); } catch (e) { if (e !== 'unwind') { console.error(e); hata(); return; } }
+    setTimeout(function () {
+      Module.canvas.style.opacity = 1;
+      var y = document.getElementById('y'); y.style.opacity = 0;
+      setTimeout(function () { y.remove(); }, 600);
+    }, 60);
+  },
+  onAbort: function () { hata(); }
+};
+function hata() { var m = document.getElementById('m'); if (m) m.textContent = 'Oyun açılamadı. Tarayıcıda WebGL2 kapalı olabilir; bilgisayarda Chrome, Edge ya da Firefox ile dene.'; }
+if (!document.createElement('canvas').getContext('webgl2')) { hata(); }
+addEventListener('pointerdown', function () { Module.canvas.focus(); });
+addEventListener('keydown', function (e) { if ([32, 37, 38, 39, 40].indexOf(e.keyCode) >= 0) e.preventDefault(); }, { passive: false });
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>
