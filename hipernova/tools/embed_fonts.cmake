@@ -1,0 +1,10 @@
+# Fontları ve ikonu C++ dizisine çevirir: oyun tek dosya olarak dağıtılabilsin.
+function(embed file name out)
+  file(READ ${file} hex HEX)
+  string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," arr "${hex}")
+  set(${out} "static const unsigned char ${name}[] = {${arr}};\nstatic const unsigned long ${name}Len = sizeof(${name});\n" PARENT_SCOPE)
+endfunction()
+embed(${SRC}/assets/exo2-bold.ttf kFontBold A)
+embed(${SRC}/assets/russo-one.ttf kFontTitle B)
+embed(${SRC}/assets/icon.png kIcon C)
+file(WRITE ${OUT} "#pragma once\n${A}${B}${C}")

@@ -1,0 +1,48 @@
+cmake_minimum_required(VERSION 3.16)
+project(hipernova C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
+# raylib: RAYLIB_DIR verilirse oradan, yoksa sürüme sabitlenmiş olarak internetten alınır.
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(RAYLIB_DIR "" CACHE PATH "Yerel raylib 5.5 kaynak klasörü")
+if(RAYLIB_DIR)
+  add_subdirectory(${RAYLIB_DIR} ${CMAKE_BINARY_DIR}/raylib EXCLUDE_FROM_ALL)
+else()
+  include(FetchContent)
+  FetchContent_Declare(raylib URL https://github.com/raysan5/raylib/archive/refs/tags/5.5.tar.gz)
+  FetchContent_MakeAvailable(raylib)
+endif()
+
+set(GEN ${CMAKE_BINARY_DIR}/gen/fonts_data.hpp)
+add_custom_command(OUTPUT ${GEN}
+  COMMAND ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR} -DOUT=${GEN} -P ${CMAKE_SOURCE_DIR}/tools/embed_fonts.cmake
+  DEPENDS assets/icon.png assets/exo2-bold.ttf assets/russo-one.ttf tools/embed_fonts.cmake)
+
+add_executable(hipernova src/main.cpp src/game.cpp src/track.cpp src/synth.cpp src/gfx.cpp src/render.cpp src/hud.cpp ${GEN})
+target_include_directories(hipernova PRIVATE ${CMAKE_BINARY_DIR}/gen)
+target_link_libraries(hipernova PRIVATE raylib)
+if(WIN32)
+  target_sources(hipernova PRIVATE assets/app.rc)
+  target_link_options(hipernova PRIVATE -static -mwindows -s)
+elseif(EMSCRIPTEN)
+  target_compile_definitions(hipernova PRIVATE PLATFORM_WEB)
+  set_target_properties(hipernova PROPERTIES SUFFIX ".html")
+  target_link_options(hipernova PRIVATE -sUSE_GLFW=3 -sUSE_WEBGL2=1 -sFULL_ES3=1 -sALLOW_MEMORY_GROWTH=1 -sSINGLE_FILE=1 -sMINIFY_HTML=0
+    -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPF32 -sEXPORTED_FUNCTIONS=_hipernova_start,_malloc,_free --no-entry --shell-file ${CMAKE_SOURCE_DIR}/web/shell.html)
+elseif(UNIX AND NOT APPLE)
+  target_link_options(hipernova PRIVATE -static-libstdc++ -static-libgcc -s)
+endif()
+
+if(NOT EMSCRIPTEN AND NOT CMAKE_CROSSCOMPILING)
+  enable_testing()
+  add_executable(sim_tests tests/sim_tests.cpp src/game.cpp src/track.cpp)
+  add_executable(audio_tests tests/audio_tests.cpp src/synth.cpp)
+  foreach(t yol adalet bot kotu)
+    add_test(NAME sim_${t} COMMAND sim_tests ${t})
+  endforeach()
+  add_test(NAME ses COMMAND audio_tests)
+endif()
